@@ -87,7 +87,7 @@ The goal was to balance **speed of delivery** with **senior-level engineering pr
 
 ### 1. Clone Repository
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/purvesh5159/email-marketing-mvp.git
 cd email-marketing-mvp
 2. Install Dependencies
 bash
