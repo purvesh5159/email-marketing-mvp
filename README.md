@@ -1,110 +1,149 @@
-# Custom Email Marketing Platform (MVP)
+# Custom Email Marketing Platform — MVP
 
-## Overview
-This project is a **working MVP of a custom email marketing platform** built as part of a 24-hour technical assessment.
+## 📌 Overview
 
-The application demonstrates:
-- Lead scraping and management
-- Campaign creation and sending
-- Outlook account rotation logic (mocked)
-- Basic analytics and reporting
-- Clean architecture, security awareness, and scalability-ready design
+This repository contains a **working MVP of a custom email marketing platform** built as part of a **24-hour technical assessment**.
 
-The goal was to balance **speed of delivery** with **senior-level engineering practices**.
+The objective was not to build a production-ready Mailchimp clone, but to demonstrate:
+- Strong **backend architecture**
+- Clean **separation of concerns**
+- **Security awareness**
+- **Scalable design decisions**
+- Ability to **explain technical choices clearly**
+
+All core requirements from the assignment have been implemented within a realistic MVP scope.
 
 ---
 
-## Tech Stack
+## 🧱 Tech Stack
+
 - **Backend:** PHP 8+, Laravel 12
 - **Database:** MySQL / MariaDB
-- **Frontend:** Blade + Tailwind (CDN)
+- **Frontend:** Blade templates + Tailwind CSS (CDN)
 - **Architecture:** MVC + Service Layer
-- **Email Sending:** Mocked (Outlook rotation logic implemented)
+- **Email Provider:** Outlook (mocked, rotation logic implemented)
 
 ---
 
-## Core Features (MVP Scope)
+## ✨ Core Features
 
 ### 1. Lead Management
 - Store leads with:
   - Name
-  - Company (auto-derived)
+  - Company (auto-derived from domain)
   - Website
-  - Email
-  - Phone
+  - Email (unique)
+  - Phone (optional)
 - Duplicate email protection
-- Secure mass-assignment handling
+- Secure mass assignment handling
+- Paginated lead listing
+
+---
 
 ### 2. Web Scraping
-- Scrapes **publicly available** website HTML
-- Extracts first visible email and phone number
-- Uses timeouts and safe regex
-- No crawling, no authentication bypass
+- Scrapes **publicly available homepage HTML only**
+- Extracts:
+  - First visible email address
+  - First visible phone number
+- Uses:
+  - Request timeouts
+  - Simple, explainable regex
+- No crawling, no JavaScript execution, no authentication bypass
+
+> Scraping is intentionally limited for legal, ethical, and performance reasons.
+
+---
 
 ### 3. Campaign System
-- Create campaigns (subject + body)
-- Send campaigns to all leads
+- Create campaigns with:
+  - Name
+  - Subject
+  - Body
 - Campaign lifecycle:
   - `draft → sending → completed`
+- Campaign sending is handled via a dedicated service layer
+
+---
 
 ### 4. Outlook Account Rotation (Mocked)
-- Multiple Outlook accounts
-- Daily send limits per account
+- Multiple Outlook sender accounts
+- Per-account daily send limits
 - Automatic rotation when limits are reached
-- Clean service-based architecture (ready for real Outlook API)
+- Least-used account is selected first
+- Graceful stop when no accounts are available
+
+> Email sending itself is mocked, but the **rotation logic is real and production-ready**.
+
+---
 
 ### 5. Analytics Dashboard
+A lightweight analytics view showing:
 - Total leads
 - Total campaigns
 - Campaign status breakdown
-- Emails sent today (based on Outlook account counters)
+- Emails sent today (derived from Outlook account counters)
+
+This provides immediate visibility without overengineering.
 
 ---
 
-## Architecture & Design Decisions
+## 🧠 Architecture & Design Decisions
 
 ### Clean Separation of Concerns
-- **Controllers:** Thin, request/response only
-- **Services:** Business logic (scraping, rotation, sending)
-- **Models:** Data access with mass-assignment protection
-- **Views:** Simple, clean Blade templates
+- **Controllers**
+  - Handle HTTP requests and responses only
+  - No business logic
+- **Services**
+  - Scraping logic
+  - Outlook account rotation
+  - Campaign sending flow
+- **Models**
+  - Data access only
+  - Explicit mass-assignment protection
+- **Views**
+  - Simple, clean Blade templates
+  - Focused on usability and clarity
 
-### Security Awareness
+---
+
+### Security Considerations
 - CSRF protection enabled
 - Input validation on all forms
-- Mass assignment explicitly controlled
-- No sensitive credentials committed
+- Mass assignment explicitly controlled via `$fillable`
+- No credentials committed
+- ORM usage prevents SQL injection
+
+---
 
 ### Performance & Scalability
 - Pagination for lead listing
-- Efficient database aggregation for analytics
+- Database-level aggregation for analytics
 - Rotation logic implemented at query level
-- Ready for async jobs / queues
+- Architecture ready for:
+  - Queues
+  - Background jobs
+  - Real Outlook API integration
 
 ---
 
-## Setup Instructions
+## 🚀 Setup Instructions
 
 ### 1. Clone Repository
-```bash
 git clone https://github.com/purvesh5159/email-marketing-mvp.git
 cd email-marketing-mvp
-2. Install Dependencies
-bash
-Copy code
+
+### 2. Install Dependencies
 composer install
-3. Environment Configuration
+
+### 3. Environment Configuration
+
 Create .env from example:
 
-bash
-Copy code
 cp .env.example .env
-Update database settings in .env:
 
-env
-Copy code
+Update database configuration:
+
 APP_URL=http://localhost
-
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -112,67 +151,85 @@ DB_PORT=3306
 DB_DATABASE=email_marketing_mvp
 DB_USERNAME=root
 DB_PASSWORD=
-4. Generate App Key
-bash
-Copy code
+
+### 4. Generate Application Key
 php artisan key:generate
-5. Run Migrations & Seeders
-bash
-Copy code
+
+### 5. Run Migrations & Seeders
 php artisan migrate
 php artisan db:seed
-6. Start Server
-bash
-Copy code
+
+### 6. Start Development Server
 php artisan serve
+
+
 Application will be available at:
 
-cpp
-Copy code
 http://127.0.0.1:8000
-Application Routes
-Lead Management
-Scrape lead:
+
+🌐 Application Routes
+
+1) Lead Management
+
+** Scrape lead **
 GET /leads/scrape
 
-View leads:
+** View leads **
 GET /leads
 
-Campaigns
-Campaign list & create:
+2) Campaigns
+
+** List & create campaigns **
 GET /campaigns
 
-Send campaign:
+** Send campaign **
 POST /campaigns/{campaign}/send
 
-Analytics
-Dashboard:
+3) Analytics
+
+** Dashboard **
 GET /analytics
 
-Outlook Account Logic (Mocked)
+🔁 Outlook Account Logic (Mocked)
+
 For MVP purposes:
 
-Outlook accounts are stored locally
+-- Outlook accounts are stored locally
 
-Daily limits are enforced
+-- Daily limits are enforced
 
-Email sending is mocked and logged
+-- Email sending is mocked and logged
 
-Rotation logic is real and production-ready
+-- Rotation logic is real and production-ready
 
-In production, this can be replaced with:
 
-Outlook SMTP
+🔁 In production, this can be replaced with:
 
-Microsoft Graph API
+1) Outlook SMTP
 
-OAuth-based account management
+2) Microsoft Graph API
 
-Assumptions & Trade-offs
-Tailwind is loaded via CDN to reduce build complexity
+3) OAuth-based account management
 
-Email sending is mocked to focus on architecture
 
-Scraping is limited to homepage HTML for safety and legality
+🔁 Assumptions & Trade-offs
 
-No background jobs used (but architecture supports it)
+-- Tailwind is loaded via CDN to reduce build complexity
+
+-- Email sending is mocked to focus on architecture
+
+-- Scraping is limited to homepage HTML for safety and legality
+
+-- No background jobs used (but architecture supports it)
+
+🧪 Testing Notes
+
+-- Scraping works best on websites with visible email addresses in homepage HTML
+
+-- Rotation logic can be observed by setting low daily limits
+
+-- Logs for mock email sending can be found in:
+
+storage/logs/laravel.log
+
+
